@@ -34,3 +34,23 @@
 .sector-resize-y,.object-resize-y{cursor:ns-resize!important}
 .sector-resize-corner,.object-resize-corner{cursor:nwse-resize!important}
 #cityMap,#sectorBlueprint{touch-action:none;user-select:none}
+
+/* Subtle resize grips: visible on hover/selection, not distracting on the map */
+.sector-resize,.object-resize{
+ fill:#aeb8a9;
+ fill-opacity:.12;
+ stroke:#aeb8a9;
+ stroke-opacity:.28;
+ stroke-width:1;
+ vector-effect:non-scaling-stroke;
+ transition:fill-opacity .12s ease,stroke-opacity .12s ease;
+}
+.sector-resize:hover,.object-resize:hover{
+ fill-opacity:.72;
+ stroke-opacity:.85;
+}
+.inner-sector-tools{margin-top:18px;padding-top:14px;border-top:1px solid rgba(160,177,157,.2)}
+.inner-sector-list{display:grid;gap:5px;margin-top:8px}
+.inner-sector-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 7px;background:rgba(120,145,126,.08);font-size:11px;color:#b8c5b7}
+.inner-sector-remove{border:0;background:transparent;color:#9b786d;cursor:pointer;font-size:16px}
+.inner-sector-label{pointer-events:none;paint-order:stroke;stroke:#121b17;stroke-width:2px;stroke-linejoin:round}
