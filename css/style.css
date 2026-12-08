@@ -28,3 +28,9 @@
 .sector-resize-y{cursor:ns-resize!important}
 .object-resize-x{cursor:ew-resize!important}
 .object-resize-y{cursor:ns-resize!important}
+
+.sector-resize,.object-resize{stroke:#f0d7a6;stroke-width:2;fill:#f0d7a6;fill-opacity:.7;vector-effect:non-scaling-stroke}
+.sector-resize-x,.object-resize-x{cursor:ew-resize!important}
+.sector-resize-y,.object-resize-y{cursor:ns-resize!important}
+.sector-resize-corner,.object-resize-corner{cursor:nwse-resize!important}
+#cityMap,#sectorBlueprint{touch-action:none;user-select:none}
