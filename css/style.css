@@ -54,3 +54,9 @@
 .inner-sector-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 7px;background:rgba(120,145,126,.08);font-size:11px;color:#b8c5b7}
 .inner-sector-remove{border:0;background:transparent;color:#9b786d;cursor:pointer;font-size:16px}
 .inner-sector-label{pointer-events:none;paint-order:stroke;stroke:#121b17;stroke-width:2px;stroke-linejoin:round}
+
+/* Hive city cartography: worn industrial blocks, alleys and layered streets */
+.city-roads path:first-child{fill:none;stroke:#0b100e;stroke-width:30;stroke-linecap:round;stroke-linejoin:round}
+.city-roads path:last-child{fill:none;stroke:#b2a98e;stroke-opacity:.38;stroke-width:2;stroke-dasharray:3 10}
+#cityMap,#sectorBlueprint{background:#202925}
+.sector-group .territory{stroke:#c0b89f;stroke-opacity:.48;stroke-width:1.4;filter:drop-shadow(1px 2px 2px #080d0b)}
