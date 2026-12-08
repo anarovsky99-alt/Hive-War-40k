@@ -33,10 +33,10 @@ function seedSectorMaps(){
   if(t.mapObjects&&t.mapObjects.length)return;
   const scale=li<3?1.12:li>7?.88:1;
   t.mapObjects=layouts.map((a,k)=>({
-   id:"seed-"+li+"-"+ti+"-"+k,type:a.type,name:a.name+" · "+t.sublevel,
+   id:"seed-"+li+"-"+ti+"-"+k,type:a.type,name:a.name+" — "+t.name,
    x:a.x,y:a.y,w:Math.round((a.w||100)*scale),h:Math.round((a.h||50)*scale),
    size:a.size||16,
-   innerSectors:(a.inner||[]).map((name,n)=>({id:"seed-inner-"+li+"-"+ti+"-"+k+"-"+n,name:t.sublevel+" / "+name}))
+   innerSectors:(a.inner||[]).map((name,n)=>({id:"seed-inner-"+li+"-"+ti+"-"+k+"-"+n,name:name+" · "+t.name}))
   }));
  }));
 }
