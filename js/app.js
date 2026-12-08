@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const factions=[{id:"loyalists",name:"Лоялисты",color:"#c5a15d"},{id:"rebels",name:"Мятежники",color:"#b75b52"},{id:"neutrals",name:"Нейтралы",color:"#87928a"},{id:"bandits",name:"Бандиты",color:"#c17c42"},{id:"chaosites",name:"Хаоситы",color:"#8c5c9e"}];
+const factions=[{id:"loyalists",name:"Лоялисты",color:"#c5a15d"},{id:"rebels",name:"Мятежники",color:"#b75b52"},{id:"neutrals",name:"Нейтралы",color:"#87928a"},{id:"bandits",name:"Бандиты",color:"#c17c42"},{id:"chaosites",name:"Хаоситы",color:"#8c5c9e"},{id:"genestealers",name:"Генокрады",color:"#6f9b83"}];
 const tiers=[
 {name:"Губернаторский шпиль",kind:"01 // ВЕРШИНА ВЛАСТИ",desc:"Единственный верховный ярус улья: резиденция губернатора, тронный зал и сердце управления.",count:1,groups:["Верховная резиденция"],names:["Дворец губернатора"]},
 {name:"Высшие дворянские шпили",kind:"02 // ВЫСШАЯ АРИСТОКРАТИЯ",desc:"Закрытые владения древних домов, личные гарнизоны и дворцовые сады.",count:4,groups:["Дом Август","Дом Вальд","Дом Мортис","Дом Солар"],names:["Резиденция","Семейный храм","Личный бастион","Сады и галереи"]},
@@ -16,6 +16,20 @@ const makeLevel=(d,i)=>{const groups=Array.from({length:groupCounts[i]},(_,g)=>d
 const initial={factions,levels:tiers.map(makeLevel)};
 let state;try{state=JSON.parse(localStorage.getItem("hivewar-campaign-v2"))||JSON.parse(JSON.stringify(initial));if(state.levels?.length!==10)state=JSON.parse(JSON.stringify(initial));}catch{state=JSON.parse(JSON.stringify(initial));}
 state.levels.slice(6).forEach(l=>{l.territories=l.territories.slice(0,24);});
+state.factions=state.factions||[];
+if(!state.factions.some(f=>f.id==="genestealers"))state.factions.push({id:"genestealers",name:"Генокрады",color:"#6f9b83"});
+state.levels.forEach((l,li)=>{
+ l.territories.forEach((t,ti)=>{
+  let owner;
+  if(li<5) owner="loyalists";
+  else if(li===5) owner=ti%3===0?"rebels":ti%3===1?"neutrals":"bandits";
+  else if(li===6) owner=ti%3===0?"neutrals":ti%3===1?"bandits":"rebels";
+  else if(li===7) owner=ti%3===0?"bandits":ti%3===1?"rebels":"neutrals";
+  else if(li===8) owner=ti%4===0?"genestealers":ti%4===1?"bandits":ti%4===2?"rebels":"neutrals";
+  else owner=ti%3===0?"chaosites":ti%3===1?"genestealers":"chaosites";
+  t.owner=owner;t.status=owner;
+ });
+});
 function seedPositions(l){
  const placed=[];
  const rand=k=>{const z=Math.sin((k+1)*127.1+l.id.length*31.7)*43758.5453;return z-Math.floor(z);};
