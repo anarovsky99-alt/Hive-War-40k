@@ -17,20 +17,22 @@ const initial={factions,levels:tiers.map(makeLevel)};
 let state;try{state=JSON.parse(localStorage.getItem("hivewar-campaign-v2"))||JSON.parse(JSON.stringify(initial));if(state.levels?.length!==10)state=JSON.parse(JSON.stringify(initial));}catch{state=JSON.parse(JSON.stringify(initial));}
 state.levels.slice(6).forEach(l=>{l.territories=l.territories.slice(0,24);});
 function seedPositions(l){
- const n=l.territories.length,cols=6,rows=4,cw=900/cols,ch=570/rows;
- const slots=Array.from({length:24},(_,i)=>i);
- const rand=v=>{const x=Math.sin(v*127.1+l.id.length*31.7)*43758.5453;return x-Math.floor(x);};
- slots.sort((x,y)=>rand(x+1)-rand(y+1));
+ const placed=[];
+ const rand=k=>{const z=Math.sin((k+1)*127.1+l.id.length*31.7)*43758.5453;return z-Math.floor(z);};
  l.territories.forEach((t,i)=>{
-  if(l.cityLayoutVersion<3||!Number.isFinite(t.x)||!Number.isFinite(t.y)){
-   const slot=slots[i],col=slot%cols,row=Math.floor(slot/cols),rx=rand(i+41),ry=rand(i+97);
-   t.w=Math.round(104+rand(i+151)*34);t.h=Math.round(88+rand(i+211)*34);
-   t.x=Math.round(col*cw+(cw-t.w)*(.12+rx*.76));
-   t.y=Math.round(row*ch+(ch-t.h)*(.12+ry*.76));
+  if(l.cityLayoutVersion<4||!Number.isFinite(t.x)||!Number.isFinite(t.y)){
+   t.w=Math.round(104+rand(i+151)*34);t.h=Math.round(84+rand(i+211)*32);
+   let x=20+rand(i+17)*760,y=20+rand(i+71)*450,tries=0;
+   while(tries++<90&&placed.some(p=>Math.hypot(p.x-x,p.y-y)<112)){
+    x=18+rand(i+17+tries*13)*770;y=18+rand(i+71+tries*19)*455;
+   }
+   t.x=Math.round(Math.max(8,Math.min(890-t.w,x)));
+   t.y=Math.round(Math.max(8,Math.min(560-t.h,y)));
    t.shapeSeed=Math.floor(rand(i+313)*100000);
-  }
+   placed.push({x:t.x+t.w/2,y:t.y+t.h/2});
+  }else placed.push({x:t.x+(t.w||120)/2,y:t.y+(t.h||100)/2});
  });
- l.cityLayoutVersion=3;
+ l.cityLayoutVersion=4;
 }
 state.levels.forEach(seedPositions);
 function seedSectorMaps(){
