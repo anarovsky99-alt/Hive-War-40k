@@ -16,7 +16,15 @@ const makeLevel=(d,i)=>{const groups=Array.from({length:groupCounts[i]},(_,g)=>d
 const initial={factions,levels:tiers.map(makeLevel)};
 let state;try{state=JSON.parse(localStorage.getItem("hivewar-campaign-v2"))||JSON.parse(JSON.stringify(initial));if(state.levels?.length!==10)state=JSON.parse(JSON.stringify(initial));}catch{state=JSON.parse(JSON.stringify(initial));}
 state.levels.slice(6).forEach(l=>{l.territories=l.territories.slice(0,24);});
-function seedPositions(l){const n=l.territories.length,cols=n===1?1:n<=4?2:n<=8?4:6,rows=Math.ceil(n/cols),cw=840/cols,ch=490/rows;l.territories.forEach((t,i)=>{if(!Number.isFinite(t.x)||!Number.isFinite(t.y)){t.x=n===1?380:30+(i%cols)*cw;t.y=n===1?220:35+Math.floor(i/cols)*ch;}});}
+function seedPositions(l){
+ const n=l.territories.length,cols=n===1?1:n<=4?2:n<=8?3:5,rows=Math.ceil(n/cols),cw=840/cols,ch=490/rows;
+ l.territories.forEach((t,i)=>{if(l.cityLayoutVersion<2||!Number.isFinite(t.x)||!Number.isFinite(t.y)){
+ const a=Math.sin((i+1)*127.1+l.id.length*31.7)*43758.5453,b=Math.sin((i+1)*269.5+l.id.length*17.3)*24634.6345;
+ t.x=Math.max(12,Math.min(890-(t.w||132),24+(i%cols)*cw+(a-Math.floor(a)-.5)*Math.min(58,cw*.42)));
+ t.y=Math.max(12,Math.min(560-(t.h||112),24+Math.floor(i/cols)*ch+(b-Math.floor(b)-.5)*Math.min(42,ch*.36)));
+ }});
+ l.cityLayoutVersion=2;
+}
 state.levels.forEach(seedPositions);
 function seedSectorMaps(){
  const layouts=[
@@ -30,7 +38,7 @@ function seedSectorMaps(){
   {type:"defense",name:"Пост охраны",x:500,y:535,w:120,h:68,inner:["КПП","Казарма дозора"]}
  ];
  state.levels.forEach((l,li)=>l.territories.forEach((t,ti)=>{
-  if(t.mapObjects&&t.mapObjects.length)return;
+  if(t.mapObjects&&t.mapObjects.length){if(t.cityBlueprintVersion<2){t.mapObjects.forEach((o,k)=>{const a=Math.sin((ti+1)*91.7+(li+1)*17.3+(k+1)*43.1)*43758.5453,b=Math.sin((ti+1)*31.9+(li+1)*73.1+(k+1)*19.7)*24634.6345;o.x=110+(a-Math.floor(a))*780;o.y=95+(b-Math.floor(b))*500;});t.cityBlueprintVersion=2;}return;}
   const scale=li<3?1.12:li>7?.88:1;
   t.mapObjects=layouts.map((a,k)=>({
    id:"seed-"+li+"-"+ti+"-"+k,type:a.type,name:a.name+" — "+t.name,
@@ -38,6 +46,7 @@ function seedSectorMaps(){
    size:a.size||16,
    innerSectors:(a.inner||[]).map((name,n)=>({id:"seed-inner-"+li+"-"+ti+"-"+k+"-"+n,name:name+" · "+t.name}))
   }));
+  t.mapObjects.forEach((o,k)=>{const a=Math.sin((ti+1)*91.7+(li+1)*17.3+(k+1)*43.1)*43758.5453,b=Math.sin((ti+1)*31.9+(li+1)*73.1+(k+1)*19.7)*24634.6345;o.x=110+(a-Math.floor(a))*780;o.y=95+(b-Math.floor(b))*500;});t.cityBlueprintVersion=2;
  }));
 }
 seedSectorMaps();
