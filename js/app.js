@@ -18,6 +18,30 @@ let state;try{state=JSON.parse(localStorage.getItem("hivewar-campaign-v2"))||JSO
 state.levels.slice(6).forEach(l=>{l.territories=l.territories.slice(0,24);});
 function seedPositions(l){const n=l.territories.length,cols=n===1?1:n<=4?2:n<=8?4:6,rows=Math.ceil(n/cols),cw=840/cols,ch=490/rows;l.territories.forEach((t,i)=>{if(!Number.isFinite(t.x)||!Number.isFinite(t.y)){t.x=n===1?380:30+(i%cols)*cw;t.y=n===1?220:35+Math.floor(i/cols)*ch;}});}
 state.levels.forEach(seedPositions);
+function seedSectorMaps(){
+ const layouts=[
+  {type:"road",name:"Главная магистраль",x:500,y:350,w:390,size:22},
+  {type:"road",name:"Поперечная улица",x:500,y:350,w:280,size:14},
+  {type:"building",name:"Административный блок",x:260,y:210,w:150,h:88,inner:["Приёмная","Архив","Канцелярия"]},
+  {type:"manufactory",name:"Производственный комплекс",x:735,y:210,w:165,h:92,inner:["Сборочный цех","Склад сырья","Мастерская"]},
+  {type:"temple",name:"Храмовый участок",x:260,y:500,w:140,h:86,inner:["Главный неф","Часовня","Ризница"]},
+  {type:"hab",name:"Жилой массив",x:735,y:500,w:165,h:90,inner:["Жилой двор","Коммунальный блок","Лавки"]},
+  {type:"market",name:"Торговая площадь",x:500,y:190,w:130,h:72,inner:["Ряд торговцев","Склад лавок","Весовая"]},
+  {type:"defense",name:"Пост охраны",x:500,y:535,w:120,h:68,inner:["КПП","Казарма дозора"]}
+ ];
+ state.levels.forEach((l,li)=>l.territories.forEach((t,ti)=>{
+  if(t.mapObjects&&t.mapObjects.length)return;
+  const scale=li<3?1.12:li>7?.88:1;
+  t.mapObjects=layouts.map((a,k)=>({
+   id:"seed-"+li+"-"+ti+"-"+k,type:a.type,name:a.name+" · "+t.sublevel,
+   x:a.x,y:a.y,w:Math.round((a.w||100)*scale),h:Math.round((a.h||50)*scale),
+   size:a.size||16,
+   innerSectors:(a.inner||[]).map((name,n)=>({id:"seed-inner-"+li+"-"+ti+"-"+k+"-"+n,name:t.sublevel+" / "+name}))
+  }));
+ }));
+}
+seedSectorMaps();
+
 let active=state.levels[0].id,selected=null,drag=null,lastSectorClick=null;const $=id=>document.getElementById(id),lvl=()=>state.levels.find(l=>l.id===active),sector=()=>lvl().territories.find(t=>t.id===selected),faction=id=>state.factions.find(f=>f.id===id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function save(){localStorage.setItem("hivewar-campaign-v2",JSON.stringify(state));}
 function log(s){const p=document.createElement("p");p.className="log-entry";p.innerHTML="<time>"+new Date().toLocaleString("ru-RU")+"</time>"+esc(s);$("activityLog").prepend(p);while($("activityLog").children.length>15)$("activityLog").lastChild.remove();}
