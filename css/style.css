@@ -23,3 +23,8 @@
 .object-resize{fill:#f0d7a6;stroke:#172019;stroke-width:1.5;cursor:nwse-resize;pointer-events:all}
 .object-selection{pointer-events:none}
 .blueprint-object{touch-action:none}
+
+.sector-resize-x{cursor:ew-resize!important}
+.sector-resize-y{cursor:ns-resize!important}
+.object-resize-x{cursor:ew-resize!important}
+.object-resize-y{cursor:ns-resize!important}
