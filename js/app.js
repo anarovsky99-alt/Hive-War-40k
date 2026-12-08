@@ -16,7 +16,7 @@ const makeLevel=(d,i)=>{const groups=Array.from({length:groupCounts[i]},(_,g)=>d
 const initial={factions,levels:tiers.map(makeLevel)};
 let state;try{state=JSON.parse(localStorage.getItem("hivewar-campaign-v2"))||JSON.parse(JSON.stringify(initial));if(state.levels?.length!==10)state=JSON.parse(JSON.stringify(initial));}catch{state=JSON.parse(JSON.stringify(initial));}
 state.levels.slice(6).forEach(l=>{l.territories=l.territories.slice(0,24);});
-function seedPositions(l){const n=l.territories.length,cols=n===1?1:n<=4?2:n<=8?4:6,rows=Math.ceil(n/cols),cw=840/cols,ch=490/rows;l.territories.forEach((t,i)=>{if(!Number.isFinite(t.x)||!Number.isFinite(t.y)){t.x=30+(i%cols)*cw;t.y=35+Math.floor(i/cols)*ch;}});}
+function seedPositions(l){const n=l.territories.length,cols=n===1?1:n<=4?2:n<=8?4:6,rows=Math.ceil(n/cols),cw=840/cols,ch=490/rows;l.territories.forEach((t,i)=>{if(!Number.isFinite(t.x)||!Number.isFinite(t.y)){t.x=n===1?380:30+(i%cols)*cw;t.y=n===1?220:35+Math.floor(i/cols)*ch;}});}
 state.levels.forEach(seedPositions);
 let active=state.levels[0].id,selected=null,drag=null;const $=id=>document.getElementById(id),lvl=()=>state.levels.find(l=>l.id===active),sector=()=>lvl().territories.find(t=>t.id===selected),faction=id=>state.factions.find(f=>f.id===id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function save(){localStorage.setItem("hivewar-campaign-v2",JSON.stringify(state));}
