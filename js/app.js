@@ -53,14 +53,14 @@ function drawBlueprint(){
  svg.innerHTML=s;$("blueprintObjectCount").textContent="ОБЪЕКТОВ: "+(t.mapObjects||[]).length;
  svg.querySelectorAll(".blueprint-object").forEach(g=>g.addEventListener("pointerdown",e=>{
   e.stopPropagation();const o=t.mapObjects.find(x=>x.id===g.dataset.oid);selectedMapObject=o.id;$("mapObjectName").value=o.name||objectTypes[o.type][0];
-  const resizing=e.target.classList.contains("object-resize");objectDrag={id:o.id,x:e.clientX,y:e.clientY,resizing,startW:o.w|| (o.type==="road"?65:68),startH:o.h||50,startSize:o.size||18};svg.setPointerCapture(e.pointerId);drawBlueprint();
+  const resizing=e.target.classList.contains("object-resize"),resizeAxis=e.target.classList.contains("object-resize-x")?"x":e.target.classList.contains("object-resize-y")?"y":"both";objectDrag={id:o.id,x:e.clientX,y:e.clientY,resizing,resizeAxis,startW:o.w|| (o.type==="road"?65:68),startH:o.h||50,startSize:o.size||18};svg.setPointerCapture(e.pointerId);drawBlueprint();
  }));
  svg.onpointermove=e=>{
   if(!objectDrag)return;const o=t.mapObjects.find(x=>x.id===objectDrag.id),r=svg.getBoundingClientRect();if(!o)return;
   const dx=(e.clientX-objectDrag.x)*1000/r.width,dy=(e.clientY-objectDrag.y)*700/r.height;
   if(objectDrag.resizing){
    if(o.type==="road"){o.w=Math.max(25,Math.min(300,objectDrag.startW+dx));o.size=Math.max(5,Math.min(70,objectDrag.startSize+dy));const g=svg.querySelector('[data-oid="'+o.id+'"]');if(g){const line=g.querySelector(".object-shape");line.setAttribute("d","M-"+o.w+" 0H"+o.w);line.setAttribute("stroke-width",o.size);g.querySelector(".object-resize").setAttribute("x",o.w-7);}}
-   else{o.w=Math.max(28,Math.min(420,objectDrag.startW+dx));o.h=Math.max(24,Math.min(320,objectDrag.startH+dy));const g=svg.querySelector('[data-oid="'+o.id+'"]');if(g){const shape=g.querySelector(".object-shape"),sel=g.querySelector(".object-selection"),handle=g.querySelector(".object-resize"),label=g.querySelectorAll("text")[1];shape.setAttribute("x",-o.w/2);shape.setAttribute("y",-o.h/2);shape.setAttribute("width",o.w);shape.setAttribute("height",o.h);sel.setAttribute("x",-o.w/2-4);sel.setAttribute("y",-o.h/2-4);sel.setAttribute("width",o.w+8);sel.setAttribute("height",o.h+8);handle.setAttribute("x",o.w/2-7);handle.setAttribute("y",o.h/2-7);label.setAttribute("y",o.h/2+14);}}
+   else{o.w=Math.max(28,Math.min(420,objectDrag.startW+(objectDrag.resizeAxis==="y"?0:dx)));o.h=Math.max(24,Math.min(320,objectDrag.startH+(objectDrag.resizeAxis==="x"?0:dy)));const g=svg.querySelector('[data-oid="'+o.id+'"]');if(g){const shape=g.querySelector(".object-shape"),sel=g.querySelector(".object-selection"),handle=g.querySelector(".object-resize"),label=g.querySelectorAll("text")[1];shape.setAttribute("x",-o.w/2);shape.setAttribute("y",-o.h/2);shape.setAttribute("width",o.w);shape.setAttribute("height",o.h);sel.setAttribute("x",-o.w/2-4);sel.setAttribute("y",-o.h/2-4);sel.setAttribute("width",o.w+8);sel.setAttribute("height",o.h+8);handle.setAttribute("x",o.w/2-7);handle.setAttribute("y",o.h/2-7);label.setAttribute("y",o.h/2+14);}}
   }else{o.x=Math.max(30,Math.min(970,o.x+dx));o.y=Math.max(30,Math.min(670,o.y+dy));const g=svg.querySelector('[data-oid="'+o.id+'"]');if(g)g.setAttribute("transform","translate("+o.x+" "+o.y+")");}
   objectDrag.x=e.clientX;objectDrag.y=e.clientY;
  };
