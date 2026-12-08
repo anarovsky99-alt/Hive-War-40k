@@ -137,19 +137,30 @@ function seedSectorMaps(){
   ]
  ];
  state.levels.forEach((l,li)=>l.territories.forEach((t,ti)=>{
-  const scale=li<2?1.18:li>7?.9:1;
+  const scale=li<2?1.12:li>7?.86:1;
   if(!Array.isArray(t.mapObjects))t.mapObjects=[];
-  if(t.cityBlueprintVersion<3){
-   t.mapObjects=t.mapObjects.filter(o=>!String(o.id||"").startsWith("seed-"));
-   const layout=blueprints[li];
-   layout.forEach((a,k)=>{
-    const seed=Math.sin((ti+1)*91.7+(li+1)*17.3+(k+1)*43.1)*43758.5453;
-    const seedY=Math.sin((ti+1)*31.9+(li+1)*73.1+(k+1)*19.7)*24634.6345;
-    const jitterX=(seed-Math.floor(seed)-.5)*75,jitterY=(seedY-Math.floor(seedY)-.5)*65;
-    const [type,name,x,y,inner]=a;
-    t.mapObjects.push({id:"seed-"+li+"-"+ti+"-"+k,type,name:name+" — "+t.name,x:Math.round(x+jitterX),y:Math.round(y+jitterY),w:Math.round((type==="road"?330:145)*scale),h:Math.round((type==="road"?20:82)*scale),size:18,innerSectors:inner.map((v,n)=>({id:"seed-inner-"+li+"-"+ti+"-"+k+"-"+n,name:v}))});
+  if(t.cityBlueprintVersion<4){
+   // Remove previous auto-generated layouts, including legacy objects with non-seed IDs.
+   t.mapObjects=t.mapObjects.filter(o=>{
+    const nm=String(o.name||"");
+    const generated=String(o.id||"").startsWith("seed-")||nm.endsWith(" — "+t.name)||nm.includes("Административный блок")||nm.includes("Торговая площадь")||nm.includes("Производственный комплекс")||nm.includes("Храмовый участок")||nm.includes("Жилой массив")||nm.includes("Пост охраны");
+    return !generated;
    });
-   t.cityBlueprintVersion=3;
+   const layout=blueprints[li],placed=[];
+   const rnd=k=>{const z=Math.sin((ti+1)*91.7+(li+1)*17.3+(k+1)*43.1)*43758.5453;return z-Math.floor(z);};
+   layout.forEach((a,k)=>{
+    const [type,name,oldX,oldY,inner]=a;
+    const w=Math.round((type==="road"?250:112+rnd(k+50)*66)*scale);
+    const h=Math.round((type==="road"?14:62+rnd(k+90)*42)*scale);
+    let x=80+rnd(k+130)*840,y=70+rnd(k+170)*550,attempt=0;
+    while(attempt++<35&&placed.some(p=>Math.hypot((p.x-x),(p.y-y))<125)){
+     x=70+rnd(k+130+attempt*7)*860;y=60+rnd(k+170+attempt*11)*570;
+    }
+    placed.push({x,y});
+    const variation=ti%3===0?"":ti%3===1?" — нижний блок":" — боковой отсек";
+    t.mapObjects.push({id:"seed-"+li+"-"+ti+"-"+k,type,name:name+variation,x:Math.round(x),y:Math.round(y),w,h,size:Math.round(13+rnd(k+230)*12),innerSectors:inner.map((v,n)=>({id:"seed-inner-"+li+"-"+ti+"-"+k+"-"+n,name:v}))});
+   });
+   t.cityBlueprintVersion=4;
   }
  }));
 }
