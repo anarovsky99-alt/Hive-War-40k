@@ -19,3 +19,7 @@
 .blueprint-object{cursor:grab;touch-action:none}
 .blueprint-object:active{cursor:grabbing}
 @media(max-width:750px){.sector-modal{padding:5px}.sector-modal-window{padding:10px;max-height:98vh;width:100%}.sector-editor-layout{grid-template-columns:1fr}.sector-tools{order:1}.sector-tool-list{grid-template-columns:repeat(2,minmax(0,1fr))}.sector-blueprint-wrap{order:0}#sectorBlueprint{min-height:280px}.sector-modal-head h2{font-size:21px}}
+
+.object-resize{fill:#f0d7a6;stroke:#172019;stroke-width:1.5;cursor:nwse-resize;pointer-events:all}
+.object-selection{pointer-events:none}
+.blueprint-object{touch-action:none}
