@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const factions=[{id:"loyalists",name:"Лоялисты",color:"#c5a15d"},{id:"rebels",name:"Мятежники",color:"#b75b52"},{id:"neutrals",name:"Нейтралы",color:"#87928a"},{id:"bandits",name:"Бандиты",color:"#c17c42"},{id:"chaosites",name:"Хаоситы",color:"#8c5c9e"},{id:"genestealers",name:"Генокрады",color:"#6f9b83"}];
+const factions=[{id:"loyalists",name:"Лоялисты",color:"#c5a15d"},{id:"last_legion",name:"Последний Легион",color:"#a64e4e"},{id:"revolutionary_army",name:"Революционная армия",color:"#d17b45"},{id:"neutrals",name:"Нейтралы",color:"#87928a"},{id:"bandits",name:"Бандиты",color:"#c17c42"},{id:"khorne",name:"Кхорниты",color:"#a83232"},{id:"nurgle",name:"Нургулиты",color:"#71864b"},{id:"slaanesh",name:"Слаанешиты",color:"#b56b9b"},{id:"tzeentch",name:"Тзинчисты",color:"#477db5"},{id:"genestealers",name:"Генокрады",color:"#6f9b83"}];
 const tiers=[
 {name:"Губернаторский шпиль",kind:"01 // ВЕРШИНА ВЛАСТИ",desc:"Единственный верховный ярус улья: резиденция губернатора, тронный зал и сердце управления.",count:1,groups:["Верховная резиденция"],names:["Дворец губернатора"]},
 {name:"Высшие дворянские шпили",kind:"02 // ВЫСШАЯ АРИСТОКРАТИЯ",desc:"Закрытые владения древних домов, личные гарнизоны и дворцовые сады.",count:4,groups:["Дом Август","Дом Вальд","Дом Мортис","Дом Солар"],names:["Резиденция","Семейный храм","Личный бастион","Сады и галереи"]},
@@ -16,18 +16,18 @@ const makeLevel=(d,i)=>{const groups=Array.from({length:groupCounts[i]},(_,g)=>d
 const initial={factions,levels:tiers.map(makeLevel)};
 let state;try{state=JSON.parse(localStorage.getItem("hivewar-campaign-v2"))||JSON.parse(JSON.stringify(initial));if(state.levels?.length!==10)state=JSON.parse(JSON.stringify(initial));}catch{state=JSON.parse(JSON.stringify(initial));}
 state.levels.slice(6).forEach(l=>{l.territories=l.territories.slice(0,24);});
-state.factions=state.factions||[];
-if(!state.factions.some(f=>f.id==="genestealers"))state.factions.push({id:"genestealers",name:"Генокрады",color:"#6f9b83"});
+state.factions=JSON.parse(JSON.stringify(factions));
 state.levels.forEach((l,li)=>{
  l.territories.forEach((t,ti)=>{
-  let owner;
-  if(li<5) owner="loyalists";
-  else if(li===5) owner=ti%3===0?"rebels":ti%3===1?"neutrals":"bandits";
-  else if(li===6) owner=ti%3===0?"neutrals":ti%3===1?"bandits":"rebels";
-  else if(li===7) owner=ti%3===0?"bandits":ti%3===1?"rebels":"neutrals";
-  else if(li===8) owner=ti%4===0?"genestealers":ti%4===1?"bandits":ti%4===2?"rebels":"neutrals";
-  else owner=ti%3===0?"chaosites":ti%3===1?"genestealers":"chaosites";
-  t.owner=owner;t.status=owner;
+  const prior=t.owner;
+  if(prior==="rebels"){
+   t.owner=((li*31+ti)%2===0)?"last_legion":"revolutionary_army";
+  }else if(prior==="chaosites"){
+   const gods=["khorne","nurgle","slaanesh","tzeentch"];
+   t.owner=gods[(li*17+ti)%4];
+  }else if(!factions.some(f=>f.id===prior)){
+   t.owner=li<5?"loyalists":li===9?(ti%2?"genestealers":"khorne"):"neutrals";
+  }
  });
 });
 function seedPositions(l){
@@ -234,7 +234,7 @@ $("territoryOwner").addEventListener("change",()=>{const t=sector();if(!t)return
 $("saveTerritoryBtn").onclick=()=>{const t=sector();if(!t)return;t.name=$("territoryName").value.trim()||t.name;t.type=$("territoryType").value;t.owner=$("territoryOwner").value;t.notes=$("territoryNotes").value;save();log(t.name+": назначена фракция "+(faction(t.owner)?.name||"—")+" / "+t.status);render();};
 $("deleteTerritoryBtn").onclick=()=>{const t=sector();if(!t||!confirm("Удалить сектор «"+t.name+"»?"))return;lvl().territories=lvl().territories.filter(x=>x.id!==selected);log("Сектор удалён: "+t.name);selected=null;save();render();};
 $("addTerritoryBtn").onclick=()=>{const name=prompt("Название нового сектора:","Новый сектор");if(!name?.trim())return;const l=lvl(),id=l.id+"-s"+Date.now().toString(36),group=prompt("К какому подуровню отнести сектор?\n"+l.groups.join("\n"),l.groups[0])||l.groups[0];const n=l.territories.length,cols=n===1?1:n<=4?2:n<=8?4:6,cw=840/cols,ch=490/Math.ceil(n/cols);l.territories.push({id,name:name.trim(),sublevel:l.groups.includes(group)?group:l.groups[0],type:"Инфраструктура",status:"neutral",owner:"neutrals",notes:"",x:30+(n%cols)*cw,y:35+Math.floor(n/cols)*ch});selected=id;save();log("Добавлен сектор: "+name);render();};
-$("addFactionBtn").onclick=()=>alert("В кампании используются пять фракций: Лоялисты, Мятежники, Нейтралы, Бандиты и Хаоситы.");
+$("addFactionBtn").onclick=()=>alert("Фракции кампании: Лоялисты, Последний Легион, Революционная армия, Нейтралы, Бандиты, Кхорниты, Нургулиты, Слаанешиты, Тзинчисты и Генокрады.");
 $("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="hivewar-campaign.json";a.click();URL.revokeObjectURL(url);};
 render();
 })();
