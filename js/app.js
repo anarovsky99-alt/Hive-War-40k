@@ -13,6 +13,20 @@ function enableWheelZoom(svg,state,baseW,baseH){
   z.x=ax-px*newW;z.y=ay-py*newH;z.w=newW;z.h=newH;
   svg.setAttribute("viewBox",z.x+" "+z.y+" "+z.w+" "+z.h);
  },{passive:false});
+ svg.addEventListener("pointerdown",e=>{
+  if(e.button!==0||e.target.closest(".sector-group,.blueprint-object"))return;
+  state.pan={pointerId:e.pointerId,x:e.clientX,y:e.clientY,startX:state.x,startY:state.y};
+  svg.setPointerCapture(e.pointerId);e.preventDefault();
+ });
+ svg.addEventListener("pointermove",e=>{
+  const p=state.pan;if(!p||p.pointerId!==e.pointerId)return;
+  const r=svg.getBoundingClientRect();
+  state.x=p.startX-(e.clientX-p.x)*state.w/r.width;
+  state.y=p.startY-(e.clientY-p.y)*state.h/r.height;
+  svg.setAttribute("viewBox",state.x+" "+state.y+" "+state.w+" "+state.h);
+ });
+ const stopPan=e=>{if(state.pan&&state.pan.pointerId===e.pointerId)state.pan=null;};
+ svg.addEventListener("pointerup",stopPan);svg.addEventListener("pointercancel",stopPan);
 }
 const tiers=[
 {name:"Губернаторский шпиль",kind:"01 // ВЕРШИНА ВЛАСТИ",desc:"Единственный верховный ярус улья: резиденция губернатора, тронный зал и сердце управления.",count:1,groups:["Верховная резиденция"],names:["Дворец губернатора"]},
