@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const factions=[{id:"loyalists",name:"Лоялисты",color:"#c5a15d"},{id:"last_legion",name:"Последний Легион",color:"#a64e4e"},{id:"revolutionary_army",name:"Революционная армия",color:"#d17b45"},{id:"neutrals",name:"Нейтралы",color:"#87928a"},{id:"bandits",name:"Бандиты",color:"#c17c42"},{id:"khorne",name:"Кхорниты",color:"#a83232"},{id:"nurgle",name:"Нургулиты",color:"#71864b"},{id:"slaanesh",name:"Слаанешиты",color:"#b56b9b"},{id:"tzeentch",name:"Тзинчисты",color:"#477db5"},{id:"genestealers",name:"Генокрады",color:"#6f9b83"}];
+const factions=[{id:"loyalists",name:"Лоялисты",color:"#c5a15d"},{id:"last_legion",name:"Последний Легион",color:"#a64e4e"},{id:"revolutionary_army",name:"Революционная армия",color:"#d17b45"},{id:"neutrals",name:"Нейтралы",color:"#87928a"},{id:"iron_fangs",name:"Железные клыки",color:"#9b8b68"},{id:"blood_hounds",name:"Кровавые Псы",color:"#a9443e"},{id:"ash_ravens",name:"Пепельные Вороны",color:"#777b83"},{id:"khorne",name:"Кхорниты",color:"#a83232"},{id:"nurgle",name:"Нургулиты",color:"#71864b"},{id:"slaanesh",name:"Слаанешиты",color:"#b56b9b"},{id:"tzeentch",name:"Тзинчисты",color:"#477db5"},{id:"genestealers",name:"Генокрады",color:"#6f9b83"}];
 let cityZoom={x:0,y:0,w:900,h:570},blueprintZoom={x:0,y:0,w:1000,h:700};
 function enableWheelZoom(svg,state,baseW,baseH){
  if(svg.dataset.wheelZoom==="1")return;
@@ -48,7 +48,10 @@ state.factions=JSON.parse(JSON.stringify(factions));
 state.levels.forEach((l,li)=>{
  l.territories.forEach((t,ti)=>{
   const prior=t.owner;
-  if(prior==="rebels"){
+  if(prior==="bandits"){
+   const gangs=["iron_fangs","blood_hounds","ash_ravens"];
+   t.owner=gangs[(li*37+ti*13)%3];
+  }else if(prior==="rebels"){
    t.owner=((li*31+ti)%2===0)?"last_legion":"revolutionary_army";
   }else if(prior==="chaosites"){
    const gods=["khorne","nurgle","slaanesh","tzeentch"];
